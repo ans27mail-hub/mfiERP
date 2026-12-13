@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>mfiERP v1 - ERPNext Test</title>
+<style>body{font-family:Segoe UI,Arial;background:#f6f7fb;margin:0;padding:24px} .card{background:#fff;border-radius:16px;padding:20px;max-width:720px;margin:auto;box-shadow:0 8px 30px rgba(0,0,0,.08)} input,button{width:100%;padding:12px;margin:8px 0;border-radius:10px;border:1px solid #ddd} button{background:#111;color:#fff;border:0;cursor:pointer} pre{background:#0f172a;color:#e2e8f0;padding:14px;border-radius:12px;overflow:auto} .ok{color:#16a34a}.err{color:#dc2626}</style>
+</head><body><div class="card">
+<h1>mfiERP v1 — ERPNext Connection Test</h1>
+<p>Mask on top of ERPNext. ERPNext untouched. mfiERP talks only via ERPNext API.</p>
+<label>ERPNext URL (example: http://192.168.33.160:8000)</label>
+<input id="url" placeholder="http://YOUR-ERPNEXT-IP:8000">
+<label>API Key</label><input id="key" placeholder="API Key">
+<label>API Secret</label><input id="secret" type="password" placeholder="API Secret">
+<button onclick="test()">Test Connection — Get Items</button>
+<div id="out"></div>
+<pre id="raw"></pre>
+</div>
+<script>
+async function test(){
+  const url=document.getElementById('url').value.replace(/\/$/,'');
+  const key=document.getElementById('key').value.trim();
+  const secret=document.getElementById('secret').value.trim();
+  const out=document.getElementById('out'), raw=document.getElementById('raw');
+  out.innerHTML='Testing...'; raw.textContent='';
+  try{
+    const r=await fetch(url+'/api/resource/Item?limit_page_length=5',{headers:{'Authorization':'token '+key+':'+secret,'Accept':'application/json'}});
+    const j=await r.json();
+    if(!r.ok) throw new Error(JSON.stringify(j));
+    out.innerHTML='<b class="ok">Connected. Got '+(j.data?.length||0)+' Items from live ERPNext.</b>';
+    raw.textContent=JSON.stringify(j,null,2);
+  }catch(e){ out.innerHTML='<b class="err">Failed: '+e.message+'</b><br>Check URL, API Key/Secret, and that ERPNext allows this browser / CORS.'; }
+}
+</script></body></html>
